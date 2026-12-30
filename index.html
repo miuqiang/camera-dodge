@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NEON DODGE — 体感躲避游戏</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2311182a'/%3E%3Cpath d='M32 10l18 18-18 18-18-18z' fill='%2366f2df'/%3E%3Cpath d='M32 22l6 6-6 6-6-6z' fill='%2309101b'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"><span></span></div>
+          <div>
+            <p>BODY CONTROL</p>
+            <h1>NEON <strong>DODGE</strong></h1>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="sound-button active" id="soundToggle" type="button" aria-label="关闭音乐">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9v6h4l5 4V5L8 9H4Zm12.5 3a4.5 4.5 0 0 0-2.5-4.03v8.05A4.5 4.5 0 0 0 16.5 12Zm-2.5-8.1v2.06a7 7 0 0 1 0 12.08v2.06a9 9 0 0 0 0-16.2Z"/>
+            </svg>
+          </button>
+          <div class="status" id="status">
+            <span class="status-dot"></span>
+            <span id="statusText">等待摄像头</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="game-shell">
+        <div class="camera-panel">
+          <div class="camera-frame" id="cameraFrame">
+            <video id="camera" autoplay muted playsinline></video>
+            <canvas id="poseCanvas"></canvas>
+            <div class="camera-grid"></div>
+            <div class="camera-label">
+              <span class="live-dot"></span>
+              <span id="cameraLabel">CAMERA</span>
+            </div>
+            <div class="scan-line"></div>
+
+            <div class="camera-overlay" id="cameraOverlay">
+              <div class="overlay-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 7h16v10H4zM8 7l1.5-2h5L16 7M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/>
+                </svg>
+              </div>
+              <h2>开启摄像头</h2>
+              <p>站在画面中央，左右移动躲避障碍</p>
+              <button class="primary-button" id="startCamera">启动体感</button>
+            </div>
+          </div>
+
+          <div class="tip">
+            <span class="tip-key">TIP</span>
+            <p>保持上半身在画面中，移动速度越快越容易躲避</p>
+          </div>
+        </div>
+
+        <div class="play-panel">
+          <div class="hud">
+            <div class="hud-card">
+              <span>SCORE</span>
+              <strong id="score">0000</strong>
+            </div>
+            <div class="hud-card">
+              <span>BEST</span>
+              <strong id="best">0000</strong>
+            </div>
+            <div class="hud-card lives-card">
+              <span>LIVES</span>
+              <div id="lives" class="lives" aria-label="3 lives">
+                <i></i><i></i><i></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="game-frame">
+            <canvas id="gameCanvas"></canvas>
+            <div class="game-vignette"></div>
+
+            <div class="game-overlay" id="gameOverlay">
+              <p class="eyebrow">MISSION READY</p>
+              <h2 id="overlayTitle">准备挑战</h2>
+              <p id="overlayText">启动摄像头后开始游戏</p>
+              <button class="primary-button" id="startGame" disabled>开始游戏</button>
+            </div>
+
+            <div class="countdown" id="countdown"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
