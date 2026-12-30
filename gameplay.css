@@ -1,0 +1,59 @@
+.gameplay-status {
+  position: absolute;
+  z-index: 6;
+  top: 12px;
+  left: 12px;
+  display: grid;
+  gap: 6px;
+  max-width: calc(100% - 24px);
+  pointer-events: none;
+}
+
+.gameplay-status[hidden] {
+  display: none;
+}
+
+.gameplay-badge {
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 9px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .13);
+  border-radius: 4px;
+  background: rgba(7, 12, 24, .82);
+  color: #eef4ff;
+  font-size: 10px;
+  letter-spacing: .04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  backdrop-filter: blur(6px);
+}
+
+.gameplay-badge.mission {
+  border-color: rgba(255, 209, 102, .36);
+  color: #ffe6a1;
+}
+
+.gameplay-badge.combo {
+  border-color: rgba(102, 242, 223, .4);
+  color: var(--cyan);
+}
+
+.gameplay-badge.powerup {
+  border-color: rgba(139, 255, 154, .42);
+  color: #a9ffb3;
+}
+
+@media (max-width: 520px) {
+  .gameplay-status {
+    top: 8px;
+    left: 8px;
+    gap: 4px;
+    max-width: calc(100% - 16px);
+  }
+
+  .gameplay-badge {
+    padding: 5px 7px;
+    font-size: 9px;
+  }
+}
