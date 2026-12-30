@@ -1,12 +1,20 @@
 const maximumLives = 5;
+let elapsedGameSeconds = 0;
 
 while (livesElement.children.length < maximumLives) {
   livesElement.appendChild(document.createElement("i"));
 }
 
+const originalStartGame = startGame;
+startGame = function () {
+  elapsedGameSeconds = 0;
+  originalStartGame();
+};
+
 const originalSpawnObstacle = spawnObstacle;
 spawnObstacle = function (width, height) {
   originalSpawnObstacle(width, height);
+  obstacles[obstacles.length - 1].speed += elapsedGameSeconds * 1.6;
   if (Math.random() < 0.14) {
     obstacles[obstacles.length - 1].kind = "heal";
   }
@@ -43,6 +51,7 @@ function healthPickupGameLoop(now) {
   if (!running) return;
   const dt = Math.min((now - lastTime) / 1000, 0.034);
   lastTime = now;
+  elapsedGameSeconds += dt;
 
   const rect = gameCanvas.getBoundingClientRect();
   const width = rect.width;
