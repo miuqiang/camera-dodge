@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="mobile-layout.css" />
     <link rel="stylesheet" href="gameplay.css" />
+    <link rel="stylesheet" href="gameplay-layout.css" />
   </head>
   <body>
     <main class="app">
@@ -34,9 +35,19 @@
       </header>
 
       <section class="game-shell">
-        <div class="camera-panel">
-          <button class="camera-view-toggle" id="cameraViewToggle" type="button" aria-controls="cameraFrame" aria-expanded="true">收起摄像画面</button>
-          <div class="camera-frame" id="cameraFrame">
+        <div class="camera-panel collapsed">
+          <div class="camera-controls">
+            <button class="primary-button camera-start-button" id="startCamera" type="button">启动体感</button>
+            <span class="camera-hint">摄像头仅用于追踪左右移动</span>
+            <button
+              class="camera-view-toggle"
+              id="cameraViewToggle"
+              type="button"
+              aria-controls="cameraFrame"
+              aria-expanded="false"
+            >显示预览</button>
+          </div>
+          <div class="camera-frame" id="cameraFrame" aria-hidden="true">
             <video id="camera" autoplay muted playsinline></video>
             <canvas id="poseCanvas"></canvas>
             <div class="camera-grid"></div>
@@ -47,14 +58,7 @@
             <div class="scan-line"></div>
 
             <div class="camera-overlay" id="cameraOverlay">
-              <div class="overlay-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4 7h16v10H4zM8 7l1.5-2h5L16 7M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/>
-                </svg>
-              </div>
-              <h2>开启摄像头</h2>
-              <p>站在画面中央，左右移动躲避障碍</p>
-              <button class="primary-button" id="startCamera">启动体感</button>
+              <p>摄像画面仅用于追踪身体左右移动</p>
             </div>
           </div>
 
@@ -103,5 +107,6 @@
     <script src="mobile-toggle.js"></script>
     <script src="health-pickups.js"></script>
     <script src="gameplay-extras.js"></script>
+    <script src="camera-controls.js"></script>
   </body>
 </html>

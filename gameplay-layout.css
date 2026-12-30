@@ -1,0 +1,98 @@
+.game-shell {
+  grid-template-columns: minmax(0, 1fr);
+  height: auto;
+}
+
+.camera-panel {
+  grid-template-rows: auto auto auto;
+  gap: 10px;
+}
+
+.camera-controls {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.camera-start-button {
+  min-width: 116px;
+  height: 36px;
+}
+
+.camera-hint {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.camera-view-toggle {
+  min-height: 34px;
+  margin-left: auto;
+  padding: 0 11px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 4px;
+  background: rgba(255,255,255,.035);
+  color: #cbd6e9;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.camera-view-toggle:hover {
+  border-color: rgba(102,242,223,.35);
+  color: var(--cyan);
+}
+
+.camera-panel.collapsed .camera-frame {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: -2px;
+  width: 1px;
+  height: 1px;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: none;
+}
+
+.camera-panel.collapsed .tip {
+  display: none;
+}
+
+.play-panel {
+  grid-template-rows: 84px auto;
+}
+
+.game-frame {
+  height: clamp(480px, calc(100vh - 245px), 760px);
+}
+
+@media (max-width: 850px) {
+  .camera-panel {
+    grid-template-rows: auto 280px 52px;
+  }
+
+  .camera-panel.collapsed {
+    grid-template-rows: auto;
+    gap: 0;
+  }
+
+  .camera-panel.collapsed + .play-panel {
+    grid-template-rows: 72px min(72vh, 620px);
+  }
+
+  .camera-panel.collapsed + .play-panel .game-frame {
+    height: min(72vh, 620px);
+  }
+}
+
+@media (max-width: 520px) {
+  .camera-panel {
+    grid-template-rows: auto 250px 52px;
+  }
+
+  .camera-panel.collapsed + .play-panel {
+    grid-template-rows: 66px min(72vh, 620px);
+  }
+}

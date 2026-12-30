@@ -3,8 +3,9 @@ const cameraViewToggle = document.getElementById("cameraViewToggle");
 
 cameraViewToggle.addEventListener("click", () => {
   const collapsed = cameraPanel.classList.toggle("collapsed");
-  cameraViewToggle.textContent = collapsed ? "展开摄像画面" : "收起摄像画面";
+  cameraViewToggle.textContent = collapsed ? "显示预览" : "隐藏预览";
   cameraViewToggle.setAttribute("aria-expanded", String(!collapsed));
+  document.getElementById("cameraFrame").setAttribute("aria-hidden", String(collapsed));
 
   if (!collapsed) {
     resizeAll();
