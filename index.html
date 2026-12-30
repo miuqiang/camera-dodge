@@ -34,6 +34,7 @@
 
       <section class="game-shell">
         <div class="camera-panel">
+          <button class="camera-view-toggle" id="cameraViewToggle" type="button" aria-controls="cameraFrame" aria-expanded="true">收起摄像画面</button>
           <div class="camera-frame" id="cameraFrame">
             <video id="camera" autoplay muted playsinline></video>
             <canvas id="poseCanvas"></canvas>
@@ -98,5 +99,6 @@
     </main>
     <script src="app.js"></script>
     <script src="motion-tuning.js"></script>
+    <script src="mobile-toggle.js"></script>
   </body>
 </html>
