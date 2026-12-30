@@ -1,0 +1,12 @@
+@media (max-width: 850px) {
+  .camera-panel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 280px 52px;
+  }
+}
+
+@media (max-width: 520px) {
+  .camera-panel {
+    grid-template-rows: 250px 52px;
+  }
+}
