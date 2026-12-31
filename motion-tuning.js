@@ -10,6 +10,7 @@ let calibrationDeltaSquaredSum = 0;
 let calibrationSampleCount = 0;
 let calibrationProgress = -1;
 let previousMotionTime = 0;
+let steeringOffset = 0;
 
 function setMotionSensitivity(value) {
   motionSensitivity = Math.max(0.6, Math.min(2, value));
@@ -25,6 +26,7 @@ function beginMotionCalibration(duration = 1400) {
   calibrationSampleCount = 0;
   calibrationProgress = -1;
   previousMotionTime = 0;
+  steeringOffset = 0;
   previousFrame = null;
   calibrateMotionButton.disabled = true;
   trackingHint.textContent = "校准中：请站在画面中央并保持静止";
@@ -146,24 +148,26 @@ function detectMotion() {
     frameActivity < 0.24 &&
     weight > 45;
 
-  if (!coherentMotion) return;
+  if (coherentMotion) {
+    const centerOffset = detectedX - 0.5;
+    const deadZone = 0.04 / motionSensitivity;
+    steeringOffset = Math.abs(centerOffset) > deadZone
+      ? centerOffset - Math.sign(centerOffset) * deadZone
+      : 0;
+  }
 
   const now = performance.now();
   const deltaTime = previousMotionTime
     ? Math.min(0.08, Math.max(0, (now - previousMotionTime) / 1000))
     : 1 / 30;
   previousMotionTime = now;
+  const speed = steeringOffset * 5 * motionSensitivity;
+  targetX = Math.max(0.06, Math.min(0.94, targetX + speed * deltaTime));
 
-  const centerOffset = detectedX - 0.5;
-  const deadZone = 0.04 / motionSensitivity;
-  if (Math.abs(centerOffset) > deadZone) {
-    const activeOffset = centerOffset - Math.sign(centerOffset) * deadZone;
-    const speed = activeOffset * 5 * motionSensitivity;
-    targetX = Math.max(0.06, Math.min(0.94, targetX + speed * deltaTime));
+  if (coherentMotion) {
+    const rect = poseCanvas.getBoundingClientRect();
+    drawDetectionPoint(targetX * rect.width, detectedY * rect.height);
   }
-
-  const rect = poseCanvas.getBoundingClientRect();
-  drawDetectionPoint(targetX * rect.width, detectedY * rect.height);
 }
 
 function startFastMotionTracking() {
