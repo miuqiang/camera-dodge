@@ -110,6 +110,42 @@
   height: clamp(480px, calc(100vh - 245px), 760px);
 }
 
+.camera-backdrop {
+  position: absolute;
+  inset: -20px;
+  z-index: 0;
+  width: calc(100% + 40px);
+  height: calc(100% + 40px);
+  object-fit: cover;
+  filter: blur(16px) brightness(.42) saturate(.65);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .6s ease;
+}
+
+.game-frame.camera-active .camera-backdrop {
+  opacity: .48;
+}
+
+.game-frame #gameCanvas {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+.game-frame::before {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: rgba(5, 9, 20, .2);
+  content: "";
+  pointer-events: none;
+}
+
+.game-frame .game-vignette {
+  z-index: 3;
+}
+
 @media (max-width: 520px) {
   .camera-controls {
     gap: 8px;

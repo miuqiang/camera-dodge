@@ -1,5 +1,13 @@
+const cameraBackdrop = document.getElementById("cameraBackdrop");
+const gameFrame = document.querySelector(".game-frame");
+
 const cameraStatusObserver = new MutationObserver(() => {
   if (status.classList.contains("ready")) {
+    cameraBackdrop.srcObject = video.srcObject;
+    cameraBackdrop.play().catch(error => {
+      console.warn("Unable to start the blurred camera background.", error);
+    });
+    gameFrame.classList.add("camera-active");
     startCameraButton.textContent = "体感已启动";
     startCameraButton.disabled = true;
     calibrateMotionButton.disabled = false;
