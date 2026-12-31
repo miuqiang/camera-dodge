@@ -146,15 +146,14 @@ function detectMotion() {
 
   if (!coherentMotion) return;
 
-  const deltaX = detectedX - targetX;
+  const mappedX = Math.max(
+    0.06,
+    Math.min(0.94, 0.5 + (detectedX - 0.5) * motionSensitivity * 1.5)
+  );
+  const deltaX = mappedX - targetX;
   const deadZone = 0.035 / motionSensitivity;
   if (Math.abs(deltaX) > deadZone) {
-    const adjustedDelta = deltaX - Math.sign(deltaX) * deadZone;
-    targetX = Math.max(
-      0.06,
-      Math.min(0.94, targetX + adjustedDelta * 0.32 * motionSensitivity)
-    );
-    playerX += (targetX - playerX) * 0.35;
+    targetX = mappedX;
   }
 
   const rect = poseCanvas.getBoundingClientRect();
