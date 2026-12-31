@@ -150,7 +150,7 @@ function detectMotion() {
 
   if (coherentMotion) {
     const centerOffset = detectedX - 0.5;
-    const deadZone = 0.04 / motionSensitivity;
+    const deadZone = 0.012 / motionSensitivity;
     steeringOffset = Math.abs(centerOffset) > deadZone
       ? centerOffset - Math.sign(centerOffset) * deadZone
       : 0;
@@ -161,7 +161,10 @@ function detectMotion() {
     ? Math.min(0.08, Math.max(0, (now - previousMotionTime) / 1000))
     : 1 / 30;
   previousMotionTime = now;
-  const speed = steeringOffset * 5 * motionSensitivity;
+  const speed = Math.sign(steeringOffset) * Math.min(
+    2.8,
+    Math.abs(steeringOffset) * 9 * motionSensitivity
+  );
   targetX = Math.max(0.06, Math.min(0.94, targetX + speed * deltaTime));
 
   if (coherentMotion) {
