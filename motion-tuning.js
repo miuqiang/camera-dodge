@@ -1,13 +1,66 @@
 const fastMotionCanvas = document.createElement("canvas");
 const fastMotionContext = fastMotionCanvas.getContext("2d", { willReadFrequently: true });
 
+let motionSensitivity = 1.2;
+let motionNoiseFloor = 0;
+let calibrationRunning = false;
+let calibrationEndsAt = 0;
+let calibrationDeltaSum = 0;
+let calibrationDeltaSquaredSum = 0;
+let calibrationSampleCount = 0;
+let calibrationProgress = -1;
+
+function setMotionSensitivity(value) {
+  motionSensitivity = Math.max(0.6, Math.min(2, value));
+}
+
+function beginMotionCalibration(duration = 1400) {
+  if (!cameraReady) return;
+
+  calibrationRunning = true;
+  calibrationEndsAt = performance.now() + duration;
+  calibrationDeltaSum = 0;
+  calibrationDeltaSquaredSum = 0;
+  calibrationSampleCount = 0;
+  calibrationProgress = -1;
+  previousFrame = null;
+  calibrateMotionButton.disabled = true;
+  trackingHint.textContent = "校准中：请站在画面中央并保持静止";
+}
+
+function updateMotionCalibration(frameDeltaSum, frameDeltaSquaredSum, sampleCount, now) {
+  calibrationDeltaSum += frameDeltaSum;
+  calibrationDeltaSquaredSum += frameDeltaSquaredSum;
+  calibrationSampleCount += sampleCount;
+
+  const remaining = Math.max(0, Math.ceil((calibrationEndsAt - now) / 1000));
+  if (remaining !== calibrationProgress) {
+    calibrationProgress = remaining;
+    trackingHint.textContent = remaining > 0
+      ? `正在校准 ${remaining}…请保持静止`
+      : "正在完成校准…";
+  }
+
+  if (now < calibrationEndsAt) return;
+
+  const mean = calibrationDeltaSum / Math.max(1, calibrationSampleCount);
+  const variance = Math.max(
+    0,
+    calibrationDeltaSquaredSum / Math.max(1, calibrationSampleCount) - mean * mean
+  );
+  motionNoiseFloor = Math.min(20, mean + Math.sqrt(variance) * 1.5);
+  calibrationRunning = false;
+  calibrateMotionButton.disabled = false;
+  trackingHint.textContent = "校准完成；移动滑杆调整远近灵敏度";
+}
+
 function detectMotion() {
   const width = 128;
   const height = 96;
-  if (fastMotionCanvas.width !== width || fastMotionCanvas.height !== height) {
+  if (!motionInitialized) {
     fastMotionCanvas.width = width;
     fastMotionCanvas.height = height;
-    previousFrame = null;
+    motionInitialized = true;
   }
 
   fastMotionContext.save();
@@ -17,73 +70,95 @@ function detectMotion() {
   fastMotionContext.restore();
 
   const frame = fastMotionContext.getImageData(0, 0, width, height);
-  if (previousFrame) {
-    let weightedX = 0;
-    let weightedY = 0;
-    let weight = 0;
-    let activePixels = 0;
-    let minX = width;
-    let maxX = 0;
-    let minY = height;
-    let maxY = 0;
-    const xBands = new Uint16Array(16);
-    const yBands = new Uint16Array(12);
+  if (!previousFrame) {
+    previousFrame = frame;
+    return;
+  }
 
-    for (let y = 8; y < height - 8; y++) {
-      for (let x = 8; x < width - 8; x++) {
-        const i = (y * width + x) * 4;
-        const delta =
-          Math.abs(frame.data[i] - previousFrame.data[i]) +
-          Math.abs(frame.data[i + 1] - previousFrame.data[i + 1]) +
-          Math.abs(frame.data[i + 2] - previousFrame.data[i + 2]);
+  let weightedX = 0;
+  let weightedY = 0;
+  let weight = 0;
+  let activePixels = 0;
+  let minX = width;
+  let maxX = 0;
+  let minY = height;
+  let maxY = 0;
+  let frameDeltaSum = 0;
+  let sampleCount = 0;
+  let frameDeltaSquaredSum = 0;
+  const calibratingThisFrame = calibrationRunning;
+  const pixelThreshold = Math.max(
+    12,
+    Math.min(48, (25 + motionNoiseFloor * 1.5) / motionSensitivity)
+  );
 
-        if (delta > 42) {
-          const pixelWeight = delta - 42;
-          weightedX += x * pixelWeight;
-          weightedY += y * pixelWeight;
-          weight += pixelWeight;
-          activePixels++;
-          minX = Math.min(minX, x);
-          maxX = Math.max(maxX, x);
-          minY = Math.min(minY, y);
-          maxY = Math.max(maxY, y);
-          xBands[Math.floor(x / 8)]++;
-          yBands[Math.floor(y / 8)]++;
-        }
+  for (let y = 8; y < height - 8; y++) {
+    for (let x = 8; x < width - 8; x++) {
+      const i = (y * width + x) * 4;
+      const delta =
+        Math.abs(frame.data[i] - previousFrame.data[i]) +
+        Math.abs(frame.data[i + 1] - previousFrame.data[i + 1]) +
+        Math.abs(frame.data[i + 2] - previousFrame.data[i + 2]);
+
+      frameDeltaSum += delta;
+      frameDeltaSquaredSum += delta * delta;
+      sampleCount++;
+
+      if (calibratingThisFrame) continue;
+
+      if (delta > pixelThreshold) {
+        const pixelWeight = delta - pixelThreshold;
+        weightedX += x * pixelWeight;
+        weightedY += y * pixelWeight;
+        weight += pixelWeight;
+        activePixels++;
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y);
+        maxY = Math.max(maxY, y);
       }
-    }
-
-    const occupiedXBands = xBands.filter(count => count >= 2).length;
-    const occupiedYBands = yBands.filter(count => count >= 2).length;
-    const boundingArea = (maxX - minX + 1) * (maxY - minY + 1);
-    const motionDensity = activePixels / Math.max(boundingArea, 1);
-    const frameActivity = activePixels / ((width - 16) * (height - 16));
-    const coherentMotion =
-      activePixels >= 14 &&
-      maxX - minX >= 8 &&
-      maxY - minY >= 6 &&
-      occupiedXBands >= 2 &&
-      occupiedYBands >= 2 &&
-      motionDensity >= 0.035 &&
-      frameActivity < 0.22;
-
-    if (coherentMotion && weight > 60) {
-      const detectedX = weightedX / weight / width;
-      const detectedY = weightedY / weight / height;
-      if (Math.abs(detectedX - targetX) < 0.035) {
-        previousFrame = frame;
-        return;
-      }
-
-      const nextX = targetX + (detectedX - targetX) * 0.32;
-      targetX = Math.max(0.06, Math.min(0.94, nextX));
-      playerX += (targetX - playerX) * 0.35;
-
-      const rect = poseCanvas.getBoundingClientRect();
-      drawDetectionPoint(targetX * rect.width, detectedY * rect.height);
     }
   }
+
   previousFrame = frame;
+  if (calibratingThisFrame) {
+    updateMotionCalibration(
+      frameDeltaSum,
+      frameDeltaSquaredSum,
+      sampleCount,
+      performance.now()
+    );
+    return;
+  }
+
+  const detectedX = weightedX / Math.max(weight, 1) / width;
+  const detectedY = weightedY / Math.max(weight, 1) / height;
+  const boundingArea = Math.max(1, (maxX - minX + 1) * (maxY - minY + 1));
+  const motionDensity = activePixels / boundingArea;
+  const frameActivity = activePixels / Math.max(1, sampleCount);
+  const coherentMotion =
+    activePixels >= 7 &&
+    maxX - minX >= 6 &&
+    maxY - minY >= 4 &&
+    motionDensity >= 0.02 &&
+    frameActivity < 0.24 &&
+    weight > 45;
+
+  if (!coherentMotion) return;
+
+  const deltaX = detectedX - targetX;
+  const deadZone = 0.035 / motionSensitivity;
+  if (Math.abs(deltaX) > deadZone) {
+    const adjustedDelta = deltaX - Math.sign(deltaX) * deadZone;
+    targetX = Math.max(
+      0.06,
+      Math.min(0.94, targetX + adjustedDelta * 0.32 * motionSensitivity)
+    );
+    playerX += (targetX - playerX) * 0.35;
+  }
+
+  const rect = poseCanvas.getBoundingClientRect();
+  drawDetectionPoint(targetX * rect.width, detectedY * rect.height);
 }
 
 function startFastMotionTracking() {

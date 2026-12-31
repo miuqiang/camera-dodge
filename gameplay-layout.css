@@ -11,6 +11,7 @@
 .camera-controls {
   min-height: 40px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
@@ -23,6 +24,47 @@
 .camera-hint {
   color: var(--muted);
   font-size: 11px;
+}
+
+.sensitivity-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #cbd6e9;
+  font-size: 11px;
+}
+
+.sensitivity-control input {
+  width: 96px;
+  accent-color: var(--cyan);
+}
+
+.sensitivity-control output {
+  min-width: 32px;
+  color: var(--cyan);
+  font-variant-numeric: tabular-nums;
+}
+
+.camera-calibrate-button {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 4px;
+  background: rgba(255,255,255,.035);
+  color: #cbd6e9;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.camera-calibrate-button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.camera-calibrate-button:not(:disabled):hover {
+  border-color: rgba(102,242,223,.35);
+  color: var(--cyan);
 }
 
 .camera-view-toggle {
@@ -66,6 +108,20 @@
 
 .game-frame {
   height: clamp(480px, calc(100vh - 245px), 760px);
+}
+
+@media (max-width: 520px) {
+  .camera-controls {
+    gap: 8px;
+  }
+
+  .camera-hint {
+    flex-basis: 100%;
+  }
+
+  .sensitivity-control input {
+    width: 76px;
+  }
 }
 
 @media (max-width: 850px) {
