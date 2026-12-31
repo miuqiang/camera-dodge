@@ -117,6 +117,7 @@
   width: calc(100% + 40px);
   height: calc(100% + 40px);
   object-fit: cover;
+  transform: scaleX(-1);
   filter: blur(16px) brightness(.42) saturate(.65);
   opacity: 0;
   pointer-events: none;
