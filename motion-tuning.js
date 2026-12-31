@@ -9,6 +9,7 @@ let calibrationDeltaSum = 0;
 let calibrationDeltaSquaredSum = 0;
 let calibrationSampleCount = 0;
 let calibrationProgress = -1;
+let previousMotionTime = 0;
 
 function setMotionSensitivity(value) {
   motionSensitivity = Math.max(0.6, Math.min(2, value));
@@ -23,6 +24,7 @@ function beginMotionCalibration(duration = 1400) {
   calibrationDeltaSquaredSum = 0;
   calibrationSampleCount = 0;
   calibrationProgress = -1;
+  previousMotionTime = 0;
   previousFrame = null;
   calibrateMotionButton.disabled = true;
   trackingHint.textContent = "校准中：请站在画面中央并保持静止";
@@ -146,14 +148,18 @@ function detectMotion() {
 
   if (!coherentMotion) return;
 
-  const mappedX = Math.max(
-    0.06,
-    Math.min(0.94, 0.5 + (detectedX - 0.5) * motionSensitivity * 1.5)
-  );
-  const deltaX = mappedX - targetX;
-  const deadZone = 0.035 / motionSensitivity;
-  if (Math.abs(deltaX) > deadZone) {
-    targetX = mappedX;
+  const now = performance.now();
+  const deltaTime = previousMotionTime
+    ? Math.min(0.08, Math.max(0, (now - previousMotionTime) / 1000))
+    : 1 / 30;
+  previousMotionTime = now;
+
+  const centerOffset = detectedX - 0.5;
+  const deadZone = 0.04 / motionSensitivity;
+  if (Math.abs(centerOffset) > deadZone) {
+    const activeOffset = centerOffset - Math.sign(centerOffset) * deadZone;
+    const speed = activeOffset * 5 * motionSensitivity;
+    targetX = Math.max(0.06, Math.min(0.94, targetX + speed * deltaTime));
   }
 
   const rect = poseCanvas.getBoundingClientRect();
